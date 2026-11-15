@@ -58,7 +58,7 @@ components:
     kind: metamod
     source: { github: Source2ZE/MultiAddonManager }
     asset: '*-steamrt3.tar.gz'   # steamrt3 builds also run on steamrt4 servers; steamrt4 builds may not run on steamrt3
-    version: v1.7.3
+    version: v1.7.4
     paths:
       - addons/multiaddonmanager/
       - addons/metamod/multiaddonmanager.vdf
@@ -225,7 +225,7 @@ components:
     kind: plugin
     source: { github: nickj609/GameModeManager }
     asset: GameModeManager_v*.zip
-    version: 2.4.0-test.b913e21
+    version: 2.4.0-test.2606b16
     module: GameModeManager
     always_loaded: true
     requires: [PanoramaMenuManager, GG1MapChooser]

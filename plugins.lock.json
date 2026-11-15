@@ -1067,32 +1067,34 @@
       }
     },
     "GameModeManager": {
-      "version": "2.4.0-test.b913e21",
+      "version": "2.4.0-test.2606b16",
       "asset": "GameModeManager_v2.4.0.zip",
       "url": "local build",
-      "installed": "2026-11-11T20:47:31.2400923Z",
+      "installed": "2026-11-15T03:06:13.9948417Z",
       "baseline": false,
       "files": {
         "addons/counterstrikesharp/plugins/GameModeManager/Gameloop.Vdf.dll": "c703e1d542c5c316",
         "addons/counterstrikesharp/plugins/GameModeManager/GameModeManager.deps.json": "763bd1f0f2810c78",
-        "addons/counterstrikesharp/plugins/GameModeManager/GameModeManager.dll": "6b51943fb4d820d5",
-        "addons/counterstrikesharp/plugins/GameModeManager/GameModeManager.pdb": "dfdef75d08f38568",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/de.json": "44640e58b9439716",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/en.json": "8cd29e0a7650b512",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/es.json": "2b408dc32b69140f",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/fr.json": "6fca56a62a5559db",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/hu.json": "b2948f6c142b9263",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/lv.json": "0eba45e6dd704668",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/nl.json": "c1a4c9bdd5147f42",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/pl.json": "f912c362d1df521e",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/pt-BR.json": "a5ac8e7c9164e6f6",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/ru.json": "5ec98f4dacc0ab9f",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/tr.json": "d5ff99007db2264f",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/uk.json": "21204db9e244167a",
-        "addons/counterstrikesharp/plugins/GameModeManager/lang/zh-Hans.json": "6c7e922a8ea98b92",
+        "addons/counterstrikesharp/plugins/GameModeManager/GameModeManager.dll": "a689b00fd8b46589",
+        "addons/counterstrikesharp/plugins/GameModeManager/GameModeManager.pdb": "3a54db0b048cdfa6",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/de.json": "d0ff50ead78e25e0",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/en.json": "9f20c00a9e5e94db",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/es.json": "5ee83f166c008cb9",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/fr.json": "d83a3a0f5e7ab1a8",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/hu.json": "d94f8e43391bb6a5",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/lv.json": "7035812f8967ccab",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/nl.json": "50ffc90a0aba0547",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/pl.json": "cd3ee24c2528bf17",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/pt-BR.json": "116d6b310e457803",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/ru.json": "0b0d1d8f879ac02d",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/tr.json": "76a1ce5cc2264240",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/uk.json": "5675943c0773c90f",
+        "addons/counterstrikesharp/plugins/GameModeManager/lang/zh-Hans.json": "0bff3826c9dbe972",
+        "addons/counterstrikesharp/plugins/GameModeManager/MaxMind.Db.dll": "85a9e55771c615f3",
+        "addons/counterstrikesharp/plugins/GameModeManager/MySqlConnector.dll": "e7734ef5db26f5e5",
         "addons/counterstrikesharp/shared/GameModeManager.Shared/GameModeManager.Shared.deps.json": "4958cbdac80bfc09",
-        "addons/counterstrikesharp/shared/GameModeManager.Shared/GameModeManager.Shared.dll": "6d4f7b1106604f43",
-        "addons/counterstrikesharp/shared/GameModeManager.Shared/GameModeManager.Shared.pdb": "f349294325223d05"
+        "addons/counterstrikesharp/shared/GameModeManager.Shared/GameModeManager.Shared.dll": "f14be281197990ae",
+        "addons/counterstrikesharp/shared/GameModeManager.Shared/GameModeManager.Shared.pdb": "14309135e5578d0c"
       }
     },
     "GG1MapChooser": {
@@ -1327,14 +1329,14 @@
       }
     },
     "MultiAddonManager": {
-      "version": "v1.7.3",
-      "asset": "MultiAddonManager-v1.7.3-steamrt3.tar.gz",
-      "url": "https://github.com/Source2ZE/MultiAddonManager/releases/download/v1.7.3/MultiAddonManager-v1.7.3-steamrt3.tar.gz",
-      "installed": "2026-11-01T15:50:13.162632Z",
+      "version": "v1.7.4",
+      "asset": "MultiAddonManager-v1.7.4-steamrt3.tar.gz",
+      "url": "https://github.com/Source2ZE/MultiAddonManager/releases/download/v1.7.4/MultiAddonManager-v1.7.4-steamrt3.tar.gz",
+      "installed": "2026-11-14T21:24:53.8928781Z",
       "baseline": false,
       "files": {
         "addons/metamod/multiaddonmanager.vdf": "445f1e0a0211aa08",
-        "addons/multiaddonmanager/bin/multiaddonmanager.so": "3db116901b0ff215"
+        "addons/multiaddonmanager/bin/multiaddonmanager.so": "12a44b15fbfa2be8"
       }
     },
     "OpenPrefirePrac": {
