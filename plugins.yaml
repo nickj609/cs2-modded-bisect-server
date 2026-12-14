@@ -225,7 +225,7 @@ components:
     kind: plugin
     source: { github: nickj609/GameModeManager }
     asset: GameModeManager_v*.zip
-    version: 2.4.0-test.2606b16
+    version: 2.4.1-test.ceab485
     module: GameModeManager
     always_loaded: true
     requires: [PanoramaMenuManager, GG1MapChooser]
@@ -268,10 +268,78 @@ components:
     source: { github: ianlucas/cs2-css-inventory-simulator }
     version: "3.8.1"
     module: InventorySimulator
+    paths:
+      - addons/counterstrikesharp/plugins/disabled/InventorySimulator/
+      - addons/counterstrikesharp/gamedata/inventory-simulator.json
+    notes: >-
+      In disabled/ since WeaponPaints: both set players' skins, so only one of them may be loaded.
+
+  - name: WeaponPaints
+    kind: plugin
+    source: { github: Nereziel/cs2-WeaponPaints }
+    asset: WeaponPaints.zip
+    version: build-484
+    module: WeaponPaints
+    always_loaded: true
+    requires: [PanoramaMenuManager, PlayerSettings, AnyBaseLib]
+    paths:
+      - addons/counterstrikesharp/plugins/WeaponPaints/
+      - addons/counterstrikesharp/gamedata/weaponpaints.json
+    configs: [addons/counterstrikesharp/configs/plugins/WeaponPaints/]
+    notes: >-
+      Skins for the web panel's Skins page. Its database login goes in custom_files. Needs FollowCS2ServerGuidelines false
+      (core.json). PanoramaMenuManager provides the MenuManagerApi it asks for.
+
+  - name: VIPCore
+    kind: plugin
+    source: { github: partiusfabaa/cs2-VIPCore }
+    asset: VIPCore.zip
+    version: v2.0.4
+    module: "[VIP] Core"
     always_loaded: true
     paths:
-      - addons/counterstrikesharp/plugins/InventorySimulator/
-      - addons/counterstrikesharp/gamedata/inventory-simulator.json
+      - addons/counterstrikesharp/plugins/VIPCore/
+      - addons/counterstrikesharp/shared/VipCoreApi/
+    configs: [addons/counterstrikesharp/configs/plugins/VIPCore/]
+    notes: VIPs for the web panel. The perk modules (VIP_Modules.zip) are not installed. Its database login goes in custom_files.
+
+  - name: K4-System
+    kind: plugin
+    source: { github: karola3vax/K4-System }
+    asset: K4-System-v*.zip
+    version: v8.2.2
+    module: K4-System
+    always_loaded: true
+    paths:
+      - addons/counterstrikesharp/plugins/K4-System/
+      - addons/counterstrikesharp/shared/K4-SharedApi/
+    keep: ["addons/counterstrikesharp/plugins/K4-System/*.jsonc"]
+    configs: [addons/counterstrikesharp/configs/plugins/K4-System/]
+    notes: Ranks and missions. The web panel needs its MySQL storage, not the default SQLite. Its database login goes in custom_files.
+
+  - name: CS2MenuManager
+    kind: shared
+    source: { github: schwarper/CS2MenuManager }
+    asset: CS2MenuManager-v*.zip
+    version: v1.0.43
+    paths: [addons/counterstrikesharp/shared/CS2MenuManager/]
+    notes: cs2-store's in-game menus. The release's CS2MenuManager_MenuManager plugin is not installed, as nothing needs it.
+
+  - name: cs2-store
+    kind: plugin
+    source: { github: schwarper/cs2-store }
+    asset: cs2-store-v*.zip
+    version: v33
+    module: Store
+    always_loaded: true
+    requires: [CS2MenuManager, Tags]
+    paths:
+      - addons/counterstrikesharp/plugins/cs2-store/
+      - addons/counterstrikesharp/shared/StoreApi/
+    configs: [addons/counterstrikesharp/configs/plugins/cs2-store/]
+    notes: >-
+      Credits and items, also on the web panel's Store page. config.toml (database) and cs2-store.json (items) go in
+      custom_files, made from the two example files.
 
   - name: MapConfigurator
     kind: plugin
