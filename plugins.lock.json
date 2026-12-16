@@ -61,17 +61,17 @@
       }
     },
     "CounterStrikeSharp": {
-      "version": "v1.0.379",
-      "asset": "counterstrikesharp-with-runtime-linux-1.0.379.zip",
-      "url": "https://github.com/roflmuffin/CounterStrikeSharp/releases/download/v1.0.379/counterstrikesharp-with-runtime-linux-1.0.379.zip",
-      "installed": "2026-11-01T15:50:13.0709974Z",
+      "version": "v1.0.381",
+      "asset": "counterstrikesharp-with-runtime-linux-1.0.381.zip",
+      "url": "https://github.com/roflmuffin/CounterStrikeSharp/releases/download/v1.0.381/counterstrikesharp-with-runtime-linux-1.0.381.zip",
+      "installed": "2026-12-14T04:29:02.2478705Z",
       "baseline": false,
       "files": {
-        "addons/counterstrikesharp/api/CounterStrikeSharp.API.deps.json": "1408bd9c80726f83",
-        "addons/counterstrikesharp/api/CounterStrikeSharp.API.dll": "652ac51d86a963d3",
-        "addons/counterstrikesharp/api/CounterStrikeSharp.API.pdb": "80057ab416f4838a",
+        "addons/counterstrikesharp/api/CounterStrikeSharp.API.deps.json": "67eadef863052a9a",
+        "addons/counterstrikesharp/api/CounterStrikeSharp.API.dll": "a4e1982d2e130cfd",
+        "addons/counterstrikesharp/api/CounterStrikeSharp.API.pdb": "6436320c5176e8a4",
         "addons/counterstrikesharp/api/CounterStrikeSharp.API.runtimeconfig.json": "7f62be048d31660d",
-        "addons/counterstrikesharp/api/CounterStrikeSharp.API.xml": "775342f1cfde527a",
+        "addons/counterstrikesharp/api/CounterStrikeSharp.API.xml": "f0cd10d413ca25da",
         "addons/counterstrikesharp/api/FastGenericNew.dll": "951402e8e53173e9",
         "addons/counterstrikesharp/api/McMaster.NETCore.Plugins.dll": "b9481ab7f2d54cc8",
         "addons/counterstrikesharp/api/Microsoft.DotNet.PlatformAbstractions.dll": "b1f4ad169fb19274",
@@ -113,7 +113,7 @@
         "addons/counterstrikesharp/api/Serilog.Sinks.File.dll": "192a97f6a2e408c3",
         "addons/counterstrikesharp/api/System.Diagnostics.EventLog.dll": "06594f65ad71b2fe",
         "addons/counterstrikesharp/api/Tomlyn.dll": "7cb44fc1961ebd16",
-        "addons/counterstrikesharp/bin/linuxsteamrt64/counterstrikesharp.so": "3092ee8ed22caad3",
+        "addons/counterstrikesharp/bin/linuxsteamrt64/counterstrikesharp.so": "0834ef4bf2f50c22",
         "addons/counterstrikesharp/dotnet/dotnet": "bff05e5f15646f8b",
         "addons/counterstrikesharp/dotnet/host/fxr/10.0.3/libhostfxr.so": "9a4564f0a50ae77b",
         "addons/counterstrikesharp/dotnet/LICENSE.txt": "cfc21f5e8bd655ae",
@@ -451,7 +451,7 @@
         "addons/counterstrikesharp/dotnet/shared/Microsoft.NETCore.App/10.0.3/System.Xml.XPath.XDocument.dll": "58cb34369463b255",
         "addons/counterstrikesharp/dotnet/shared/Microsoft.NETCore.App/10.0.3/WindowsBase.dll": "0730bf45a9b1d684",
         "addons/counterstrikesharp/dotnet/ThirdPartyNotices.txt": "2dc8f8c5a39401e9",
-        "addons/counterstrikesharp/gamedata/gamedata.json": "62bd8c4fba251b5f",
+        "addons/counterstrikesharp/gamedata/gamedata.json": "6fb5586e3cf39d1b",
         "addons/counterstrikesharp/lang/en.json": "04cc167dd4f4e5ce",
         "addons/counterstrikesharp/lang/es.json": "6040a286fe02fc8d",
         "addons/counterstrikesharp/lang/pt-BR.json": "2bdb6c186c42d783",
@@ -1431,14 +1431,14 @@
       }
     },
     "MultiAddonManager": {
-      "version": "v1.7.4",
-      "asset": "MultiAddonManager-v1.7.4-steamrt3.tar.gz",
-      "url": "https://github.com/Source2ZE/MultiAddonManager/releases/download/v1.7.4/MultiAddonManager-v1.7.4-steamrt3.tar.gz",
-      "installed": "2026-11-14T21:24:53.8928781Z",
+      "version": "v1.7.5",
+      "asset": "MultiAddonManager-v1.7.5-steamrt3.tar.gz",
+      "url": "https://github.com/Source2ZE/MultiAddonManager/releases/download/v1.7.5/MultiAddonManager-v1.7.5-steamrt3.tar.gz",
+      "installed": "2026-12-14T04:28:59.6581384Z",
       "baseline": false,
       "files": {
         "addons/metamod/multiaddonmanager.vdf": "445f1e0a0211aa08",
-        "addons/multiaddonmanager/bin/multiaddonmanager.so": "12a44b15fbfa2be8"
+        "addons/multiaddonmanager/bin/multiaddonmanager.so": "a2b99b32ab3a0008"
       }
     },
     "OpenPrefirePrac": {
@@ -1706,14 +1706,14 @@
       }
     },
     "ServerListPlayersFix": {
-      "version": "v2.1",
-      "asset": "ServerListPlayersFix-v2.1-steamrt3.tar.gz",
-      "url": "https://github.com/Source2ZE/ServerListPlayersFix/releases/download/v2.1/ServerListPlayersFix-v2.1-steamrt3.tar.gz",
-      "installed": "2026-10-25T22:55:21.1127843Z",
+      "version": "v2.2",
+      "asset": "ServerListPlayersFix-v2.2-steamrt3.tar.gz",
+      "url": "https://github.com/Source2ZE/ServerListPlayersFix/releases/download/v2.2/ServerListPlayersFix-v2.2-steamrt3.tar.gz",
+      "installed": "2026-12-14T04:28:58.4318023Z",
       "baseline": false,
       "files": {
         "addons/metamod/serverlistplayersfix_mm.vdf": "4a352b620694033a",
-        "addons/serverlistplayersfix_mm/bin/linuxsteamrt64/serverlistplayersfix_mm.so": "a617bcad2b04cf6f"
+        "addons/serverlistplayersfix_mm/bin/linuxsteamrt64/serverlistplayersfix_mm.so": "ed261161260641df"
       }
     },
     "SharpTimer": {

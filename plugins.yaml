@@ -11,7 +11,7 @@ schema: 1
 
 server:
   platform: linux          # Bisect containers are Linux
-  css_api: "1.0.379"  # CounterStrikeSharp in game/csgo/addons/counterstrikesharp/api
+  css_api: "1.0.381"  # CounterStrikeSharp in game/csgo/addons/counterstrikesharp/api
   game_dir: game/csgo
 
 ignore:
@@ -36,7 +36,7 @@ components:
     kind: core
     source: { github: roflmuffin/CounterStrikeSharp }
     asset: counterstrikesharp-with-runtime-linux-*.zip   # with-runtime: CSS loads dotnet/host/fxr/<exact version>
-    version: v1.0.379
+    version: v1.0.381
     requires: [Metamod:Source]
     paths:
       - addons/counterstrikesharp/api/
@@ -58,7 +58,7 @@ components:
     kind: metamod
     source: { github: Source2ZE/MultiAddonManager }
     asset: '*-steamrt3.tar.gz'   # steamrt3 builds also run on steamrt4 servers; steamrt4 builds may not run on steamrt3
-    version: v1.7.4
+    version: v1.7.5
     paths:
       - addons/multiaddonmanager/
       - addons/metamod/multiaddonmanager.vdf
@@ -68,7 +68,7 @@ components:
     kind: metamod
     source: { github: Source2ZE/ServerListPlayersFix }
     asset: '*-steamrt3.tar.gz'   # see MultiAddonManager
-    version: v2.1
+    version: v2.2
     paths:
       - addons/serverlistplayersfix_mm/
       - addons/metamod/serverlistplayersfix_mm.vdf
