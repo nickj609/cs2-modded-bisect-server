@@ -1,6 +1,12 @@
 # Makes the vote panel's pictures: each workshop map's Steam preview. Each mode shows its default map's picture, or CS2's
 # own screenshot for an official map, so modes need no files of their own.
 # Pictures go in a folder outside the repo, listed in images.json, and build-menu-addon.ps1 puts them in the addon.
+# Each map also gets a wide copy for the web panel's banners (panel-maps\<map>.wide.jpg, up to 1280x720): copy that folder's
+# files into the panel's data\maps folder. The main Steam preview is small (about 555 wide), so with a Steam Web API key
+# (https://steamcommunity.com/dev/apikey, in $env:STEAM_WEB_API_KEY) the wide copy comes from the map's first big
+# Workshop screenshot instead; without one, from the preview.
+#
+#   $env:STEAM_WEB_API_KEY = "<your key>"; .\build-menu-images.ps1
 # Safe to run again: downloads only what's missing. The map previews belong to their authors, so credit them on the Workshop page.
 #
 #   .\build-menu-images.ps1                # everything, and adds the pictures to PMM_GG1MapChooser.json
@@ -9,7 +15,8 @@
 [CmdletBinding()]
 param(
     [int]$Limit = 0,
-    [string]$OutDir = (Join-Path $env:USERPROFILE "Documents\CS2\addon-images")
+    [string]$OutDir = (Join-Path $env:USERPROFILE "Documents\CS2\addon-images"),
+    [string]$SteamKey = $env:STEAM_WEB_API_KEY
 )
 
 $ErrorActionPreference = "Stop"
@@ -21,11 +28,17 @@ $configFile = Join-Path $repo "game\csgo\addons\counterstrikesharp\configs\plugi
 $modesFile = Join-Path $repo "game\csgo\addons\counterstrikesharp\configs\plugins\GameModeManager\GameModeManager.json"
 $mapsDir = Join-Path $OutDir "maps"
 $sourceDir = Join-Path $OutDir "steam-previews"
-New-Item -ItemType Directory -Force -Path $mapsDir, $sourceDir | Out-Null
+$panelDir = Join-Path $OutDir "panel-maps"
+$screenDir = Join-Path $OutDir "steam-screenshots"
+New-Item -ItemType Directory -Force -Path $mapsDir, $sourceDir, $panelDir, $screenDir | Out-Null
 
 # Define the picture size: vote rows draw 80x45, but the next map card draws the same picture at about 390 wide
 $width = 400
 $height = 225
+
+# Define the web panel's banner size: wide enough for a desktop banner without stretching
+$wideWidth = 1280
+$wideHeight = 720
 
 # Define the official maps CS2 has a screenshot for (BuiltinMaps in PMM_GG1MapChooser)
 $officialMaps = @("ar_baggage", "ar_pool_day", "ar_shoots", "ar_shoots_night", "cs_italy", "cs_office", "cs_shelter", "de_ancient", "de_ancient_night", "de_anubis", "de_boulder", "de_cache", "de_debris", "de_dust", "de_dust2", "de_eldorado", "de_fachwerk", "de_inferno", "de_mirage", "de_nuke", "de_overpass", "de_poseidon", "de_train", "de_vertigo")
@@ -56,8 +69,8 @@ function Test-Current([string]$path) {
     finally { $image.Dispose() }
 }
 
-function New-Canvas {
-    $bitmap = New-Object Drawing.Bitmap $width, $height
+function New-Canvas([int]$w = $width, [int]$h = $height) {
+    $bitmap = New-Object Drawing.Bitmap $w, $h
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
     $graphics.SmoothingMode = 'AntiAlias'
     $graphics.InterpolationMode = 'HighQualityBicubic'
@@ -66,13 +79,13 @@ function New-Canvas {
 }
 
 # Draws a picture over the whole canvas, cropping it instead of stretching it
-function Add-Cover($graphics, [string]$path) {
+function Add-Cover($graphics, [string]$path, [int]$canvasWidth = $width, [int]$canvasHeight = $height) {
     $image = [Drawing.Image]::FromFile($path)
     try {
-        $scale = [Math]::Max($width / $image.Width, $height / $image.Height)
+        $scale = [Math]::Max($canvasWidth / $image.Width, $canvasHeight / $image.Height)
         $w = [int][Math]::Ceiling($image.Width * $scale)
         $h = [int][Math]::Ceiling($image.Height * $scale)
-        $graphics.DrawImage($image, [int](($width - $w) / 2), [int](($height - $h) / 2), $w, $h)
+        $graphics.DrawImage($image, [int](($canvasWidth - $w) / 2), [int](($canvasHeight - $h) / 2), $w, $h)
     }
     finally { $image.Dispose() }
 }
@@ -106,6 +119,34 @@ for ($start = 0; $start -lt $missing.Count; $start += 100) {
     Write-Host "  previews: $([Math]::Min($start + 100, $missing.Count)) / $($missing.Count)"
 }
 
+# With a key: each map's first Workshop screenshot at least 1280 wide, for the panel's wide copy (IPublishedFileService needs
+# a key; its answer lists the screenshots the Workshop page shows, with their sizes). Asked only for maps without one yet
+if ($SteamKey) {
+    $noScreen = @($keys | Where-Object { -not (Test-Path (Join-Path $screenDir ((Get-SafeName $_) + ".img"))) })
+    for ($start = 0; $start -lt $noScreen.Count; $start += 100) {
+        $batch = @($noScreen | Select-Object -Skip $start -First 100)
+        $query = "key=$([Uri]::EscapeDataString($SteamKey))&includeadditionalpreviews=true"
+        for ($i = 0; $i -lt $batch.Count; $i++) { $query += "&publishedfileids%5B$i%5D=$($workshop[$batch[$i]])" }
+        try { $details = (Invoke-RestMethod -Uri "https://api.steampowered.com/IPublishedFileService/GetDetails/v1/?$query" -TimeoutSec 60).response.publishedfiledetails }
+        catch { Write-Warning "Steam didn't list the screenshots: $($_.Exception.Message)"; break }
+        foreach ($key in $batch) {
+            $item = $details | Where-Object { "$($_.publishedfileid)" -eq $workshop[$key] } | Select-Object -First 1
+            $shot = @($item.previews) | Where-Object { $_.preview_type -eq 0 -and $_.url } | Select-Object -First 4
+            foreach ($candidate in $shot) {
+                $file = Join-Path $screenDir ((Get-SafeName $key) + ".img")
+                try {
+                    Invoke-WebRequest -UseBasicParsing -Uri $candidate.url -OutFile $file -TimeoutSec 60
+                    $image = [Drawing.Image]::FromFile($file); $big = $image.Width -ge $wideWidth; $image.Dispose()
+                    if ($big) { break }
+                    Remove-Item $file
+                }
+                catch { if (Test-Path $file) { Remove-Item $file } }
+            }
+        }
+        Write-Host "  screenshots: $([Math]::Min($start + 100, $noScreen.Count)) / $($noScreen.Count)"
+    }
+}
+
 # Make the map pictures
 $made = [ordered]@{}
 foreach ($key in $keys) {
@@ -127,6 +168,30 @@ foreach ($key in $keys) {
         }
     }
     $made[$key] = "$safe.png"
+
+    # The panel's wide copy, from the full-size preview (a preview narrower than the banner is left at its own width: the
+    # panel shows a small picture sharp over a blurred copy rather than stretched). Named by the map, as the panel looks it up
+    $wide = Join-Path $panelDir "$key.wide.jpg"
+    $screen = Join-Path $screenDir "$safe.img"
+    $from = if (Test-Path $screen) { $screen } else { $source }
+    $stale = $false
+    if ((Test-Path $wide) -and $from -eq $screen) { $old = [Drawing.Image]::FromFile($wide); $stale = $old.Width -lt $wideWidth; $old.Dispose() }
+    if (-not (Test-Path $wide) -or $stale) {
+        try {
+            $image = [Drawing.Image]::FromFile($from)
+            $scale = [Math]::Min(1, [Math]::Max($wideWidth / $image.Width, $wideHeight / $image.Height))
+            $w = [int][Math]::Min($wideWidth, [Math]::Round($image.Width * $scale)); $h = [int][Math]::Min($wideHeight, [Math]::Round($image.Height * $scale))
+            $image.Dispose()
+            $bitmap, $graphics = New-Canvas $w $h
+            Add-Cover $graphics $from $w $h
+            $codec = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
+            $quality = New-Object Drawing.Imaging.EncoderParameters 1
+            $quality.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 85L
+            $bitmap.Save($wide, $codec, $quality)
+            $graphics.Dispose(); $bitmap.Dispose()
+        }
+        catch { Write-Warning "No wide copy of $key`: $($_.Exception.Message)" }
+    }
 }
 
 # Each mode shows its default map: mode name -> what the bridge's Image setting takes
