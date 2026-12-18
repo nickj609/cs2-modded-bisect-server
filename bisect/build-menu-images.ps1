@@ -179,7 +179,7 @@ foreach ($key in $keys) {
     if (-not (Test-Path $wide) -or $stale) {
         try {
             $image = [Drawing.Image]::FromFile($from)
-            $scale = [Math]::Min(1, [Math]::Max($wideWidth / $image.Width, $wideHeight / $image.Height))
+            $scale = [Math]::Min(1.0, [Math]::Max([double]$wideWidth / $image.Width, [double]$wideHeight / $image.Height))
             $w = [int][Math]::Min($wideWidth, [Math]::Round($image.Width * $scale)); $h = [int][Math]::Min($wideHeight, [Math]::Round($image.Height * $scale))
             $image.Dispose()
             $bitmap, $graphics = New-Canvas $w $h
