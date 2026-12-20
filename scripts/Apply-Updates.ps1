@@ -36,19 +36,12 @@ $bundleFolders = [ordered]@{
 }
 $keepRuntimes = @("linux-x64", "linux-musl-x64", "win", "win-x64")
 
-# Define the private members GameModeManager reaches by reflection. A new release that renames one breaks it at run time,
-# which a build can't see. Names are looked for in the DLL's metadata; nothing is loaded. The bundled plugins' lists are in
-# GameModeManager's src/GameModeManager/Integrations/GG1MapChooser/ReflectedMembers.cs. CS2-SimpleAdmin isn't bundled, so its list is here.
-$reflectedSource = Get-Content (Join-Path $gmm "src/GameModeManager/Integrations/GG1MapChooser/ReflectedMembers.cs") -Raw
-function Get-ReflectedList([string]$Name) {
-    $list = [regex]::Match($reflectedSource, "string\[\] $Name\s*=\s*\{(.*?)\}", 'Singleline')
-    if (-not $list.Success) { throw "No $Name list in GameModeManager's ReflectedMembers.cs" }
-    return @([regex]::Matches($list.Groups[1].Value, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
-}
-$reflected = [ordered]@{
-    "plugins/GG1MapChooser/GG1MapChooser.dll"         = Get-ReflectedList "GG1MapChooser"
-    "plugins/PMM_GG1MapChooser/PMM_GG1MapChooser.dll" = Get-ReflectedList "PMM_GG1MapChooser"
-    "plugins/CS2-SimpleAdmin/CS2-SimpleAdmin.dll"     = @("RegisterMenuCategory", "RegisterMenu", "UnregisterMenu", "CreateMenuWithBack", "AddMenuOption", "AddSubMenu", "LogCommand")
+# Define GameModeManager's integration check. A new release that renames or changes a member GameModeManager binds to breaks
+# it at run time, which a build can't see. Its tools/IntegrationCheck reads every plugin in the server's folder, and its
+# CounterStrikeSharp, as metadata (nothing is loaded) and checks the member lists named in Common/PluginContracts.cs.
+$integrationCheck = Join-Path $gmm ".github/scripts/check-integrations.ps1"
+if (-not (Test-Path $integrationCheck) -or -not (Get-Command $integrationCheck).Parameters.ContainsKey("Server")) {
+    throw "GameModeManager's check-integrations.ps1 has no -Server. Check out a GameModeManager with tools/IntegrationCheck (2.7.0 or later)."
 }
 
 $branch = ("$(& git -C $repo rev-parse --abbrev-ref HEAD)").Trim()
@@ -84,15 +77,9 @@ foreach ($folder in $bundleFolders.Keys) {
 }
 
 # Checks
-Write-Host "`nChecking the members GameModeManager reflects on..." -ForegroundColor Cyan
-foreach ($dll in $reflected.Keys) {
-    $path = Join-Path $repo "game/csgo/addons/counterstrikesharp/$dll"
-    if (-not (Test-Path $path)) { Write-Warning "$dll not found"; $failed = $true; continue }
-    $text = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($path))
-    $missing = @($reflected[$dll] | Where-Object { $text.IndexOf($_, [StringComparison]::Ordinal) -lt 0 })
-    if ($missing.Count -gt 0) { Write-Warning "$dll no longer has: $($missing -join ', ')"; $failed = $true }
-    else { Write-Host "  ok: $dll" }
-}
+Write-Host "`nChecking the members GameModeManager uses in other plugins..." -ForegroundColor Cyan
+& $integrationCheck -Server (Join-Path $repo "game/csgo/addons/counterstrikesharp") | ForEach-Object { "  $_" -replace '^  ::error::', '  error: ' }
+if ($LASTEXITCODE -ne 0) { $failed = $true }
 
 Write-Host "`nChecking the server bundle..." -ForegroundColor Cyan
 & dotnet $tool check --repo $repo
