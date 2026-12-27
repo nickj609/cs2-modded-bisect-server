@@ -16,6 +16,7 @@
 - Ensure local `game/csgo` exists.
 - Remote path is `/game/csgo`.
 - No files synced often means already up‑to‑date.
+- Deploy failed? The reason is in the log. If the server was already stopped, it is started again with what is on it.
 
 ## Task Scheduler
 - Run PowerShell as Administrator to create tasks.

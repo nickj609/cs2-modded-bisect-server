@@ -498,7 +498,7 @@ function Sync-FilesViaSftp {
     .DESCRIPTION
     Uploads files from local path to remote server using SFTP
     Supports custom SFTP ports
-    Uses WinSCP .NET library if available, otherwise uses Plink/Psftp
+    Uses the WinSCP .NET library
     
     .PARAMETER SftpHost
     SFTP server hostname
@@ -570,7 +570,6 @@ function Sync-FilesViaSftp {
             return $false
         }
         
-        # Try to use WinSCP if available
         $winscp_path = Get-ChildItem -Path "C:\Program Files*" -Filter "WinSCPnet.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object { $_.FullName }
         
         if ($winscp_path) {
@@ -723,47 +722,8 @@ function Sync-FilesViaSftp {
             return $true
         }
         else {
-            # Try to use Psftp (PuTTY) if available
-            $psftp_path = "C:\Program Files\PuTTY\psftp.exe"
-            if (-not (Test-Path $psftp_path)) {
-                $psftp_path = "C:\Program Files (x86)\PuTTY\psftp.exe"
-            }
-            
-            if (Test-Path $psftp_path) {
-                Write-Log "Using Psftp for SFTP sync" -Level Info
-                if ($RepoRoot) {
-                    Write-Log "Psftp can't delete files removed from the repo; install WinSCP for that. Files deleted from the repo stay on the server." -Level Warning
-                    if ($PlanDeletions) { return $false }
-                }
-                
-                # Create batch script for psftp
-                $batchFile = New-TemporaryFile
-                $plainPassword = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto(
-                    [System.Runtime.InteropServices.Marshal]::SecureStringToCoTaskMemUnicode($SftpPassword)
-                )
-
-                $batchScript = @"
-open sftp://$SftpUsername@$SftpHost`:$SftpPort
-$plainPassword
-cd $RemotePath
-lcd "$LocalPath"
-mput *
-exit
-"@
-                Set-Content -Path $batchFile -Value $batchScript -Encoding ASCII
-                
-                # Execute psftp with batch file
-                & $psftp_path -b $batchFile 2>&1 | Write-Log -Level Info
-                Remove-Item $batchFile -Force
-                
-                Write-Log "SFTP sync complete via Psftp" -Level Success
-                return $true
-            }
-            else {
-                Write-Log "Neither WinSCP nor PuTTY (psftp) found. Cannot sync files." -Level Error
-                Write-Log "Install WinSCP or PuTTY for SFTP support." -Level Error
-                return $false
-            }
+            Write-Log "WinSCP not found: it's needed to upload files. Install it from https://winscp.net" -Level Error
+            return $false
         }
     }
     catch {
@@ -856,7 +816,7 @@ function Write-Log {
     Log level: Info, Warning, Error, Success (default: Info)
     
     .PARAMETER LogFile
-    Path to log file (optional, can be set globally)
+    Path to log file (default: the running script's own, $script:LogFile)
     #>
     
     param(
@@ -877,7 +837,8 @@ function Write-Log {
         "Success" { Write-Host $logMessage -ForegroundColor Green }
     }
     
-    # Write to log file if specified
+    # Write to log file if there is one
+    if (-not $LogFile) { $LogFile = $script:LogFile }
     if ($LogFile -and (Test-Path (Split-Path $LogFile))) {
         Add-Content -Path $LogFile -Value $logMessage -Encoding UTF8
     }
@@ -925,8 +886,8 @@ function Test-ServerConfig {
     .DESCRIPTION
     Checks if file exists, is valid JSON, and has required fields
     Validates each server has: name (letters, digits, - _; unique), uuid
-    Optional: role (production | test, default production), schedule (Weekly | Monthly | Daily | Manual,
-    default Manual; Weekly/Monthly need day, all but Manual need time), logRetention (non-negative integer)
+    Optional: role (production | test, default production), schedule (Weekly | Daily | Manual,
+    default Manual; Weekly needs day, all but Manual need time), logRetention (non-negative integer)
 
     .PARAMETER ConfigPath
     Path to servers-config.json
@@ -1005,11 +966,11 @@ function Test-ServerConfig {
 
         # Validate schedule value
         $schedule = if ($server.schedule) { "$($server.schedule)" } else { "Manual" }
-        if ($schedule -notmatch "^(Weekly|Monthly|Daily|Manual)$") {
-            $result.Message = "Server '$($server.name)' has invalid schedule: $($server.schedule). Must be Weekly, Monthly, Daily or Manual"
+        if ($schedule -notmatch "^(Weekly|Daily|Manual)$") {
+            $result.Message = "Server '$($server.name)' has invalid schedule: $($server.schedule). Must be Weekly, Daily or Manual"
             return $result
         }
-        if ($schedule -in @("Weekly", "Monthly") -and -not $server.day) {
+        if ($schedule -eq "Weekly" -and -not $server.day) {
             $result.Message = "Server '$($server.name)' needs a day for a $schedule schedule"
             return $result
         }

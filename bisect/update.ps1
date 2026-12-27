@@ -101,7 +101,8 @@ if (-not (Test-SftpConnection -SftpHost $credentials.SftpHost `
                               -SftpPort $credentials.SftpPort `
                               -SftpUsername $credentials.SftpUsername `
                               -SftpPassword $credentials.SftpPassword)) {
-    Write-Host '[WARNING] SFTP validation skipped - WinSCP not available or connection failed' -ForegroundColor Yellow
+    Write-Error-Status "Can't connect over SFTP (see the warning above). The server hasn't been stopped or changed."
+    exit 1
 }
 else {
     Write-Success "SFTP connection validated"
@@ -120,23 +121,35 @@ if ($PlanDeletions) {
                             -LocalPath "$repoRoot\game\csgo" `
                             -RemotePath "/game/csgo" `
                             -RepoRoot $repoRoot -SinceCommit $SinceCommit -AllowLargeDelete:$AllowLargeDelete -TestBuild:$TestBuild -PlanDeletions
+    $ok = $ok -and (Sync-CustomFiles -SftpHost $credentials.SftpHost `
+                                     -SftpPort $credentials.SftpPort `
+                                     -SftpUsername $credentials.SftpUsername `
+                                     -SftpPassword $credentials.SftpPassword `
+                                     -ServerUuid $ServerUuid -AllowLargeDelete:$AllowLargeDelete -PlanDeletions)
     if ($ok) { exit 0 } else { exit 1 }
+}
+
+# From here on the server is stopped: every way out starts it again
+function Stop-FailedDeploy {
+    param([string]$Message)
+    Write-Error-Status $Message
+    Start-BisectServer -ServerUuid $ServerUuid -ApiKey $credentials.ApiKey -AfterFailure | Out-Null
+    exit 1
+}
+
+if (-not $CustomFilesOnly -and -not (Test-Path "$repoRoot\game\csgo")) {
+    Write-Error-Status "Local mod path not found: $repoRoot\game\csgo"
+    exit 1
 }
 
 # Stop server
 if (!(Stop-BisectServer -ServerUuid $ServerUuid -ApiKey $credentials.ApiKey)) {
-    Write-Error-Status "Failed to stop server"
-    exit 1
+    Stop-FailedDeploy "Failed to stop server"
 }
 # Sync files
 if (-not $CustomFilesOnly) {
     Write-Status "Syncing mod files to server via SFTP..."
     $repoPath = "$PSScriptRoot\..\game\csgo"
-
-    if (-not (Test-Path $repoPath)) {
-        Write-Error-Status "Local mod path not found: $repoPath"
-        exit 1
-    }
 
     if (Sync-FilesViaSftp -SftpHost $credentials.SftpHost `
                           -SftpPort $credentials.SftpPort `
@@ -150,8 +163,7 @@ if (-not $CustomFilesOnly) {
         Write-Success "Files synced successfully"
     }
     else {
-        Write-Error-Status "File sync failed"
-        exit 1
+        Stop-FailedDeploy "File sync failed"
     }
 } else {
     Write-Status "Custom files only mode enabled. Skipping mod file sync."
@@ -162,20 +174,16 @@ if (!(Sync-CustomFiles -SftpHost $credentials.SftpHost `
                        -SftpPort $credentials.SftpPort `
                        -SftpUsername $credentials.SftpUsername `
                        -SftpPassword $credentials.SftpPassword `
-                       -ServerUuid $ServerUuid)) {
-    Write-Error-Status "Failed to sync custom files"
-    exit 1
+                       -ServerUuid $ServerUuid `
+                       -AllowLargeDelete:$AllowLargeDelete -NoDeletions:$NoDeletions)) {
+    Stop-FailedDeploy "Failed to sync custom files"
 }
 # Start server
-Write-Status "Starting server..."
-try {
-    Invoke-BisectApi -Endpoint "/servers/$ServerUuid/power" -Method "POST" -ApiKey $credentials.ApiKey -Body @{signal="start"} | Out-Null
-    Write-Success "Server started"
+if (-not (Start-BisectServer -ServerUuid $ServerUuid -ApiKey $credentials.ApiKey)) {
+    Write-Error-Status "The files are on the server, but it isn't running"
+    exit 1
 }
-catch {
-    Write-Error-Status "Failed to start server: $_"
-    Write-Host "[WARNING] Server may need to be started manually from Bisect panel" -ForegroundColor Yellow
-}
+Write-Success "Server started"
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Green

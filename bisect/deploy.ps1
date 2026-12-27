@@ -20,7 +20,7 @@ param(
     [int]$LogRetention = 5,
     # Scheduled task for this script (replaces per-server update tasks)
     [switch]$RegisterTask,
-    [ValidateSet("Daily", "Weekly", "Monthly")] [string]$Schedule = "Weekly",
+    [ValidateSet("Daily", "Weekly")] [string]$Schedule = "Weekly",
     [string]$Day = "Monday",
     [string]$Time = "04:00"
 )

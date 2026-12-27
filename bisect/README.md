@@ -11,7 +11,7 @@ This repository automates install/update of [cs2-modded-server](https://github.c
 
 ## Requirements
 - Windows host (PowerShell)
-- WinSCP (recommended) or PuTTY `psftp` (fallback)
+- WinSCP (uploads the files)
 - Bisect Hosting API key + SFTP credentials
 
 ## Documentation
@@ -33,12 +33,18 @@ Every deploy uploads `custom_files/game` over `/home/container/game`, overwritin
 `custom_files/game/csgo/cfg/custom_surf.cfg`, which holds that mode's server name. All of `custom_files` is ignored by git, so it can hold
 secrets, but it isn't on GitHub and only deploys from this PC. Nothing outside `custom_files/game` is uploaded.
 
-## Remote custom files (important)
-Custom overrides live **on the server** at:
+Remove a file from `custom_files/game` and the next deploy undoes it on the server: this repo's own version goes back, or the file is
+deleted if the repo has none. Each deploy leaves a list of what it uploaded in `/home/container/.cs2-custom-files`, and only files on that
+list are ever touched, so files removed before the first deploy with the list have to be deleted by hand. A file that could be one of CS2's
+own is left alone, with a warning. If over 25% of the overrides are gone at once (more than 20 files), nothing is removed without
+`-AllowLargeDelete`. `-PlanDeletions` lists them too, and `-NoDeletions` skips this.
+
+## Overrides kept only on one server (optional)
+Most servers don't need this: use `custom_files/game` above. For a file that only one server should have, make this folder on that server:
 ```
 /home/container/custom_files
 ```
-During install/update, contents are copied into:
+If it exists, every deploy backs it up to this PC and copies its contents into:
 ```
 /home/container
 ```
@@ -52,7 +58,7 @@ overrides:
 ```
 
 ## Local backups + logs
-- Custom files backup (from remote):
+- Backup of the server's own `custom_files` folder, only when it has one:
   %USERPROFILE%\Documents\CS2\<SERVERUUID>\custom_files\<timestamp>
 - Logs:
   %USERPROFILE%\Documents\CS2\<SERVERUUID>\logs\<timestamp>.log
@@ -123,7 +129,7 @@ Each server has a name in `bisect/servers-config.json` and its **own** API key +
 ```
 
 `servers-config.json` entries: `name` (letters, digits, `-`, `_`), `uuid` (full UUID or 8-character short ID), `role` (`production` | `test`, default
-production), optional `schedule` (`Manual` | `Daily` | `Weekly` | `Monthly`, default Manual; Weekly/Monthly need `day`,
+production), optional `schedule` (`Manual` | `Daily` | `Weekly`, default Manual; Weekly needs `day`,
 all but Manual need `time`) and `logRetention`. It holds no secrets, but it is committed: server names and UUIDs are
 visible in the repo.
 
@@ -144,10 +150,10 @@ Bisect API reports `running` (`-HealthTimeout`, default 300 s) -> production, on
 `test-build.ps1` goes from local code to a running test server in one command. It builds the sibling `GameModeManager` repo as the same zip a release publishes, installs it into `game/csgo` (uncommitted, version `<version>-test.<commit>` in `plugins.yaml`), runs `ServerBundleCheck`, and deploys to the test server only. It refuses a server with role `production`, and refuses to install on `main` or `master`.
 
 ```powershell
-.install.ps1 -AddServer test -Role test   # once: asks for the UUID, API key and SFTP login
-.	est-build.ps1 -Plan                      # build and show the changes; nothing is written or uploaded
-.	est-build.ps1 -FirstDeploy               # first deploy to a new server
-.	est-build.ps1                            # every time after that
+.\install.ps1 -AddServer test -Role test   # once: asks for the UUID, API key and SFTP login
+.\test-build.ps1 -Plan                      # build and show the changes; nothing is written or uploaded
+.\test-build.ps1 -FirstDeploy               # first deploy to a new server
+.\test-build.ps1                            # every time after that
 ```
 
 The next real release replaces the test build through the plugin update.
@@ -156,7 +162,7 @@ Every deploy also checks the server's `gameinfo.gi` and adds the Metamod line if
 
 ## Deleted files (WinSCP)
 
-Uploading never removes anything, so `update.ps1` also deletes files that were removed from the repo:
+The upload itself never removes anything, so `update.ps1` also deletes files that were removed from the repo:
 
 1. **Baseline:** the commit recorded on the server in `/home/container/.cs2-deployed-commit` by the last
    successful deploy, or `-SinceCommit <ref>`.
@@ -170,7 +176,11 @@ Uploading never removes anything, so `update.ps1` also deletes files that were r
 Safeguards: more than 25% of the tracked files needs `-AllowLargeDelete`; with no marker and no `-SinceCommit`
 nothing is deleted (a warning says so); `-NoDeletions` gives the old upload-only behaviour. `install.ps1` records
 `HEAD` for a fresh server. Deploy from a committed tree so the marker matches what's on the server (uncommitted
-changes are uploaded too, with a warning). Deletions need WinSCP; the PuTTY fallback only uploads.
+changes are uploaded too, with a warning).
+
+**If a deploy fails:** the connection is tested before the server is stopped, so a wrong login or a missing WinSCP changes nothing. If the
+upload fails after that, the server is started again with what's on it, the reason is in the log, and the script ends with an error.
+Deploy again once it's fixed: the server may have only part of the update.
 
 ### start.ps1 & stop.ps1
 ```powershell

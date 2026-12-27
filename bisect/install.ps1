@@ -315,6 +315,7 @@ foreach ($server in $script:ServersToProcess) {
                              -SinceCommit HEAD) {   # fresh install: the server gets HEAD, nothing older to delete
             Write-Success "Files synced to server"
         } else {
+            Start-BisectServer -ServerUuid $server.uuid -ApiKey $script:Credentials.ApiKey -AfterFailure | Out-Null
             if ($isMultiServer) {
                 Write-Error-Status "Failed to sync files via SFTP. Skipping to next server."
                 continue
@@ -337,6 +338,7 @@ foreach ($server in $script:ServersToProcess) {
                            -SftpUsername $script:Credentials.SftpUsername `
                            -SftpPassword $script:Credentials.SftpPassword `
                            -ServerUuid $server.uuid)) {
+        Start-BisectServer -ServerUuid $server.uuid -ApiKey $script:Credentials.ApiKey -AfterFailure | Out-Null
         if ($isMultiServer) {
             Write-Error-Status "Failed to sync custom files. Skipping to next server."
             continue
@@ -345,13 +347,8 @@ foreach ($server in $script:ServersToProcess) {
         exit 1
     }
     # Start server
-    Write-Status "Starting server..."
-    try {
-        Invoke-BisectApi -Endpoint "/servers/$($server.uuid)/power" -Method "POST" -Body @{signal="start"} -ApiKey $script:Credentials.ApiKey | Out-Null
+    if (Start-BisectServer -ServerUuid $server.uuid -ApiKey $script:Credentials.ApiKey) {
         Write-Success "Server '$($server.name)' started successfully"
-    }
-    catch {
-        Write-Error-Status "Failed to start server: $_"
     }
 }
 # Create scheduled tasks
@@ -383,14 +380,12 @@ if ($taskChoice -eq 'y' -or $taskChoice -eq 'Y') {
             Write-Host "Schedule options:" -ForegroundColor Yellow
             Write-Host "  1. Daily"
             Write-Host "  2. Weekly"
-            Write-Host "  3. Monthly"
-            $scheduleChoice = Read-Host "Select schedule - 1, 2, or 3 (default: 2 - Weekly)"
+            $scheduleChoice = Read-Host "Select schedule - 1 or 2 (default: 2 - Weekly)"
             if (!$scheduleChoice) { $scheduleChoice = "2" }
             
             $scheduleType = switch ($scheduleChoice) {
                 "1" { "Daily" }
                 "2" { "Weekly" }
-                "3" { "Monthly" }
                 default { "Weekly" }
             }
             
@@ -398,17 +393,13 @@ if ($taskChoice -eq 'y' -or $taskChoice -eq 'Y') {
             $taskTime = Read-Host "Enter time to run updates in HH:MM format (default: 02:00)"
             if (!$taskTime) { $taskTime = "02:00" }
             
-            # Get day if Weekly/Monthly
+            # Get day if Weekly
             $taskDay = ""
             if ($scheduleType -eq "Weekly") {
                 Write-Host ""
                 Write-Host "Days of week: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday"
                 $taskDay = Read-Host "Enter day (default: Monday)"
                 if (!$taskDay) { $taskDay = "Monday" }
-            }
-            elseif ($scheduleType -eq "Monthly") {
-                $taskDay = Read-Host "Enter day of month (1-31, default: 1)"
-                if (!$taskDay) { $taskDay = "1" }
             }
         }
         else {
