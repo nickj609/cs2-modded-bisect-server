@@ -1,10 +1,11 @@
 <#
 .SYNOPSIS
-Lists what's out of date in the Workshop addon, its pictures, the screenshots and the README's bundled versions. Changes nothing.
+Lists what's out of date in the Workshop addon, the plugin versions it's made for, and the modes' server names. Changes nothing.
 
 .DESCRIPTION
-Prints one line per finding, each saying what to run, and nothing when all is current. Check-Updates.ps1 puts these in the weekly
-report, and Apply-Updates.ps1 prints them after an update.
+The addon, its pictures and its scripts are in GameModeManager: this runs its tools\check-addon.ps1 on this repo's maps and modes, then
+checks what only this repo knows. Prints one line per finding, each saying what to run, and nothing when all is current.
+Check-Updates.ps1 puts these in the weekly report, and Apply-Updates.ps1 prints them after an update.
 #>
 [CmdletBinding()]
 param(
@@ -15,30 +16,37 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 $gmm = Join-Path (Split-Path -Parent $repo) "GameModeManager"
-. (Join-Path $PSScriptRoot "Visuals-Common.ps1")
 
-# Maps and modes that have no picture yet
-$manifestPath = Join-Path $script:VisualsDir "images.json"
-if (-not (Test-Path $manifestPath)) {
-    Write-Output "No pictures have been made on this PC. Run bisect\build-menu-images.ps1."
+# A component's version in plugins.yaml
+function Get-PluginVersion([string]$Name) {
+    $current = $null
+    foreach ($line in Get-Content (Join-Path $repo "plugins.yaml")) {
+        if ($line -match '^\s+- name:\s*(.+?)\s*$') { $current = $Matches[1] }
+        elseif ($current -eq $Name -and $line -match '^\s+version:\s*"?([^"\s]+)"?') { return $Matches[1] }
+    }
+    return ""
+}
+
+$checkAddon = Join-Path $gmm "tools\check-addon.ps1"
+if (-not (Test-Path $checkAddon)) {
+    Write-Output "$gmm has no tools\check-addon.ps1, so the Workshop addon wasn't checked. Switch that repo to main and pull."
 }
 else {
-    $images = [IO.File]::ReadAllText($manifestPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
-    $known = @($images.maps.PSObject.Properties.Name) + @($images.modes.PSObject.Properties.Name) + @($images.noPreview)
-    $serverMaps = Get-ServerMaps $repo
-    $newMaps = @($serverMaps.Keys | Where-Object { $serverMaps[$_] -and $known -notcontains $_ })
-    if ($newMaps.Count -gt 0) {
-        Write-Output "$($newMaps.Count) workshop map(s) in gamemodes_server.txt have no picture: $($newMaps -join ', '). Run bisect\build-menu-images.ps1, then rebuild the addon."
+    & $checkAddon -ServerFiles (Join-Path $repo "game\csgo") -WorkshopId $WorkshopId -ZipFolder $ZipFolder
+
+    # The addon packs the menu files of the versions GameModeManager lists, which should be the ones this server runs
+    . (Join-Path $gmm "tools\addon-common.ps1")
+    $plugins = [ordered]@{ "PanoramaMenuManager" = "MenuManagerCS2"; "PMM_GG1MapChooser" = "PMM_GG1MapChooser"; "PMM_SimpleAdmin" = "PMM_SimpleAdmin" }
+    foreach ($name in $plugins.Keys) {
+        $made = "$($plugins[$name])-$($script:AddonPlugins[$plugins[$name]])"
+        $version = Get-PluginVersion $name
+        if ($version -ne $made) { Write-Output "plugins.yaml has $name $version, but the addon is made for $made. Update GameModeManager's tools\addon-common.ps1, then rebuild the addon." }
     }
 
-    $configFile = Join-Path $repo "game\csgo\addons\counterstrikesharp\configs\plugins\PMM_GG1MapChooser\PMM_GG1MapChooser.json"
-    $config = [IO.File]::ReadAllText($configFile, [Text.Encoding]::UTF8) | ConvertFrom-Json
-    $entries = @($config.Maps.PSObject.Properties.Name)
-    $modesText = [IO.File]::ReadAllText((Join-Path $repo "game\csgo\addons\counterstrikesharp\configs\plugins\GameModeManager\GameModeManager.json"), [Text.Encoding]::UTF8)
-    $section = $modesText.Substring($modesText.IndexOf('"MapGroupFile"'))
-    $newModes = @([regex]::Matches($section, '"Name":\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $entries -notcontains $_ } | Select-Object -Unique)
-    if ($newModes.Count -gt 0) {
-        Write-Output "$($newModes.Count) mode(s) have no picture: $($newModes -join ', '). Run bisect\build-menu-images.ps1, then rebuild the addon."
+    # GameModeManager's README lists GG1MapChooser's version too, which has nothing in the addon
+    $listed = [regex]::Match([IO.File]::ReadAllText((Join-Path $gmm "README.md"), [Text.Encoding]::UTF8), "\|\s*\[GG1MapChooser\]\([^)]*\)\s*\|\s*([^|]+?)\s*\|").Groups[1].Value
+    if ($listed -and $listed -ne (Get-PluginVersion "GG1MapChooser")) {
+        Write-Output "GameModeManager's README says GG1MapChooser $listed, but plugins.yaml has $(Get-PluginVersion "GG1MapChooser"). Update its Included table."
     }
 }
 
@@ -63,48 +71,4 @@ foreach ($mode in [regex]::Matches($modesSection, '"Name":\s*"([^"]+)",\s*"Confi
         Write-Output "Modes '$($seenNames[$custom])' and '$($mode.Groups[1].Value)' share $custom, so they show the same server name."
     }
     else { $seenNames[$custom] = $mode.Groups[1].Value }
-}
-
-# The addon: built from the current files, and uploaded since
-$stamp = Read-Stamp $script:AddonStamp
-if (-not $stamp -or $stamp.hash -ne (Get-AddonInputsHash $repo)) {
-    Write-Output "The addon's files or plugin versions changed since its last build. Close CS2, run GameModeManager's tools\build-menu-addon.ps1, then upload it from Workshop Tools."
-}
-elseif ($WorkshopId) {
-    try {
-        $body = @{ itemcount = 1; "publishedfileids[0]" = $WorkshopId }
-        $item = (Invoke-RestMethod -Method Post -Uri "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/" -Body $body -TimeoutSec 30).response.publishedfiledetails[0]
-        if ([long]$item.time_updated -lt [long]$stamp.time) {
-            Write-Output "The addon was built but hasn't been uploaded since. Upload it from Workshop Tools."
-        }
-    }
-    catch { Write-Output "Couldn't ask Steam when the addon was last uploaded: $($_.Exception.Message)" }
-}
-
-# The zips the addon is built from: it takes the newest of each from Downloads
-$zips = [ordered]@{ "PanoramaMenuManager" = "MenuManagerCS2-*.zip"; "PMM_GG1MapChooser" = "PMM_GG1MapChooser-*.zip"; "PMM_SimpleAdmin" = "PMM_SimpleAdmin-*.zip" }
-foreach ($name in $zips.Keys) {
-    $version = Get-PluginVersion $repo $name
-    $zip = Get-ChildItem -Path $ZipFolder -Filter $zips[$name] -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $zip) { Write-Output "$name's zip isn't in $ZipFolder. Download $version from its releases page before rebuilding the addon." }
-    elseif (-not $zip.Name.StartsWith($version)) { Write-Output "The newest $name zip in $ZipFolder is $($zip.Name), but plugins.yaml has $version. Download the right one before rebuilding the addon." }
-}
-
-# Screenshots and thumbnail: drawn from the mockups, which should follow the menu theme
-$render = Read-Stamp $script:RenderStamp
-if (-not $render -or $render.hash -ne (Get-VisualsInputsHash $repo)) {
-    Write-Output "The mockups or menu theme changed since the screenshots were made. Update GameModeManager's addon\mockups if the menus look different, run its tools\render-visuals.ps1, commit GameModeManager's docs\images, and upload the changed images on the Workshop page."
-}
-
-# GameModeManager's README lists what its zip carries
-$readme = Join-Path $gmm "README.md"
-if (Test-Path $readme) {
-    $text = [IO.File]::ReadAllText($readme, [Text.Encoding]::UTF8)
-    foreach ($name in @("PanoramaMenuManager", "GG1MapChooser", "PMM_GG1MapChooser")) {
-        $version = [regex]::Match((Get-PluginVersion $repo $name), '\d+(\.\d+)+').Value
-        $row = [regex]::Match($text, "\|\s*\[$name\]\([^)]*\)\s*\|\s*([^|]+?)\s*\|")
-        if ($row.Success -and $row.Groups[1].Value -ne $version) {
-            Write-Output "GameModeManager's README says $name $($row.Groups[1].Value), but plugins.yaml has $version. Update its Included table."
-        }
-    }
 }

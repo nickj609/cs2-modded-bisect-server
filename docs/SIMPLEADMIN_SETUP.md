@@ -83,15 +83,7 @@ The VIPCore and Store sections appear only when those plugins are installed (the
 
 ## Client addon files
 
-Add to the **same** Workshop addon as PanoramaMenu (`docs/PANORAMA_MENU_SETUP.md`), from the bridge release's
-`Content-addonmanager/`:
-
-```
-panorama/layout/custom_game/pmm_admin.xml
-panorama/styles/custom_game/pmm_admin.css
-```
-
-Recompile and publish the addon again. Players (admins) rejoin to get it. Until then the bridge can't draw its panel
+They're in GameModeManager's Workshop addon (`docs/PANORAMA_MENU_SETUP.md`). Until an admin has it, the bridge can't draw its panel
 (`ForcePanorama: true`).
 
 ## Deploy and check

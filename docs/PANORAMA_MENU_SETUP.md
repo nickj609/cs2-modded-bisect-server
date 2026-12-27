@@ -5,46 +5,18 @@ other plugin. Its menus are drawn by **panorama files on the players' side**, wh
 addon loaded by **MultiAddonManager** (MAM). Until both of these are done, PMM loads on the server but players see empty
 or no menus.
 
-1. Build and publish the client addon (once, and again whenever its files change).
+1. Have the client addon on the Workshop.
 2. Turn MultiAddonManager on and add the addon's Workshop ID, through `custom_files` on the server.
 
-GameModeManager 2.0+, PMM_GG1MapChooser and PMM_SimpleAdmin all draw on this same addon. Their extra panorama files
-(`pmm_mapvote.*`: see `docs/GG1_MAPCHOOSER_SETUP.md`; `pmm_admin.*` later) go into the **same** addon, followed by a
-re-upload.
+GameModeManager 2.0+, PMM_GG1MapChooser and PMM_SimpleAdmin all draw on this same addon.
 
 ---
 
-## 1. Client addon (CS2 Workshop Tools, on your PC)
+## 1. Client addon
 
-Source files: the `Content-addonmanager/` folder of the PMM release zip
-(`MenuManagerCS2-1.3.01 zip` from https://github.com/RRimmer/PanoramaMenuManagerCS2/releases). It contains:
-
-```
-panorama/layout/custom_game/menu_ui.xml      required: the menu panel
-panorama/styles/custom_game/ui.css           required: its look
-sounds/pmm/menu_select.wav, menu_back.wav, menu_exit.wav      optional: menu sounds
-soundevents/soundevents_addon.vsndevts                         optional: PMM.Menu.* sound events
-```
-
-Steps:
-
-1. **Install CS2 Workshop Tools:** in Steam, Counter-Strike 2 > Properties > DLC, tick *Counter-Strike 2 Workshop
-   Tools*. Then start CS2 with *Launch CS2 Workshop Tools*.
-2. **Create an addon:** in the tools' addon list, *Create New Addon* (e.g. `cs2_modded_menus`). This creates
-   `...\steamapps\common\Counter-Strike Global Offensive\content\csgo_addons\cs2_modded_menus\`.
-3. **Copy** the contents of `Content-addonmanager/` (the `panorama/` folder; `sounds/` and `soundevents/` if you want
-   the menu sounds) into that `content\csgo_addons\cs2_modded_menus\` folder. Keep the folder structure exactly.
-   If the addon already has a `soundevents/soundevents_addon.vsndevts`, merge the PMM blocks into it: one file per addon.
-4. **Compile:** open the addon in the tools and let the Asset Browser compile the new files. If they show as
-   uncompiled, select them and compile. The `.xml`/`.css` become `.vxml_c`/`.vcss_c` under `game\csgo_addons\...`.
-5. **Publish:** use the tools' Workshop upload/publish. Set visibility to **Public** or **Unlisted**: Private and
-   Friends-only items can't be downloaded by players. Note the Workshop ID (the number in the item's URL,
-   `...filedetails/?id=<ID>`).
-6. Optional: design your own look with PMM's constructor (https://genesis-cs.space/menuconstructor/index.html). It
-   produces a `ui.css` / `menu_ui.xml` pair to use in step 3 instead. Keep the ids and classes of `menu_ui.xml`.
-
-After a change to these files: recompile, publish again (same Workshop item), then players get it on their next
-connect. Players already in the server have to rejoin.
+GameModeManager's Workshop addon, [3831211166](https://steamcommunity.com/sharedfiles/filedetails/?id=3831211166), has the files of
+PanoramaMenuManager, PMM_GG1MapChooser and PMM_SimpleAdmin. How to build, change and upload it is on GameModeManager's
+[Workshop Addon](https://github.com/nickj609/GameModeManager/wiki/Workshop-Addon) page; everything for it is in that repo.
 
 ## 2. Turn on MultiAddonManager and load the addon
 

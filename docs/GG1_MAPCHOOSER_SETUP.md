@@ -68,22 +68,12 @@ with every plugin, so `plugins.yaml` installs it next to GG1 instead.
 ## Bridge config (`configs/plugins/PMM_GG1MapChooser/PMM_GG1MapChooser.json`)
 
 The release default. Useful keys: `Vote.DefaultMode` (`mouse` | `wasd` | `digits` | `chat`), `Vote.Position`,
-`Maps` (title, picture, badge per map key). Official maps use CS2's own screenshots. For a workshop map, put a PNG into
-the client addon at `panorama/images/custom_game/maps/<name>.png`, set `"Image": "maps/<name>.png"`, then run
-`css_pmm_gg1 css` on the server and copy the generated `pmm_mapvote_maps.css` into the addon.
+`Maps` (title, picture, badge per map key). Official maps use CS2's own screenshots. For workshop maps, GameModeManager's
+`tools\build-menu-images.ps1` makes the pictures and adds them to this config.
 
 ## Client addon files
 
-Add to the **same** Workshop addon as PanoramaMenu (`docs/PANORAMA_MENU_SETUP.md`), from the bridge release's
-`Content-addonmanager/`:
-
-```
-panorama/layout/custom_game/pmm_mapvote.xml
-panorama/styles/custom_game/pmm_mapvote.css
-panorama/styles/custom_game/pmm_mapvote_maps.css
-```
-
-Recompile and publish the addon again. Players rejoin to get it.
+They're in GameModeManager's Workshop addon (`docs/PANORAMA_MENU_SETUP.md`).
 
 ## Wording
 
