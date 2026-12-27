@@ -134,8 +134,8 @@ all but Manual need `time`) and `logRetention`. It holds no secrets, but it is c
 visible in the repo.
 
 **Which server a script uses:** `-Server <name>`; else `-ServerUuid <uuid>` (the config entry with that UUID, or the
-old single credential set if it isn't in the config); else the only production server in the config; with an empty
-config, the old default UUID and single credential set, exactly as before.
+old single credential set if it isn't in the config); else the only production server in the config, or the only server in it whatever its
+role; with an empty config, the old default UUID and single credential set, exactly as before.
 
 **Migrating:** nothing changes until you add servers. The first time a production server needs credentials and has
 none of its own, the old single set is copied to it. Test servers never inherit them.

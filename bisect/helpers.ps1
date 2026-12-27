@@ -1783,8 +1783,8 @@ function Resolve-TargetServer {
     .DESCRIPTION
     -Server <name>    : that entry of servers-config.json, with its own credentials.
     -ServerUuid <id>  : the config entry with that UUID (its credentials), else the old single credential set.
-    neither           : the only production server in servers-config.json; with no config, the old default UUID
-                        and single credential set (prompting as before).
+    neither           : the only production server in servers-config.json, or the only server in it whatever its role;
+                        with no config, the old default UUID and single credential set (prompting as before).
 
     .OUTPUTS
     Hashtable: Name, Uuid, Role, Credentials, Legacy (bool)
@@ -1809,14 +1809,19 @@ function Resolve-TargetServer {
         return @{ Name = "default"; Uuid = $ServerUuid; Role = "production"; Legacy = $true; Credentials = (Get-BisectCredentials) }
     }
 
-    $production = @(@(Read-ServerConfig -ConfigPath (Get-ServersConfigPath)) | Where-Object { $_ -and (Get-ServerRole $_) -eq "production" })
-    if ($production.Count -eq 1) {
-        $entry = $production[0]
-        return @{ Name = "$($entry.name)"; Uuid = "$($entry.uuid)"; Role = "production"; Legacy = $false
-                  Credentials = (Get-ServerCredentials -Name "$($entry.name)" -Role "production" -NoPrompt:$NoPrompt) }
+    $servers = @(@(Read-ServerConfig -ConfigPath (Get-ServersConfigPath)) | Where-Object { $_ })
+    $production = @($servers | Where-Object { (Get-ServerRole $_) -eq "production" })
+    $entry = if ($production.Count -eq 1) { $production[0] } elseif ($servers.Count -eq 1) { $servers[0] } else { $null }
+    if ($entry) {
+        $role = Get-ServerRole $entry
+        return @{ Name = "$($entry.name)"; Uuid = "$($entry.uuid)"; Role = $role; Legacy = $false
+                  Credentials = (Get-ServerCredentials -Name "$($entry.name)" -Role $role -NoPrompt:$NoPrompt) }
     }
     if ($production.Count -gt 1) {
         throw "servers-config.json has several production servers: pass -Server <name>"
+    }
+    if ($servers.Count -gt 1) {
+        throw "servers-config.json has several servers and none is production: pass -Server <name>"
     }
 
     # No config: the original single-server behaviour.
