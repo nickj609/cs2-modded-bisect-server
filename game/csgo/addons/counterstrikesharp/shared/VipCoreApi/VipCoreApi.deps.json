@@ -6,7 +6,7 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v10.0": {
-      "VipCoreApi/2.0.4": {
+      "VipCoreApi/2.0.5": {
         "dependencies": {
           "CounterStrikeSharp.API": "1.0.376"
         },
@@ -568,7 +568,7 @@
     }
   },
   "libraries": {
-    "VipCoreApi/2.0.4": {
+    "VipCoreApi/2.0.5": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

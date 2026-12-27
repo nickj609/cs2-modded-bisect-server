@@ -97,7 +97,7 @@ Getting up and running:
 
 Mod | Version | Why
 --- | --- | ---
-[Metamod:Source](https://www.metamodsource.net/downloads.php?branch=dev) | `2.0.0-1483` | Sits between the Game and the Engine, and allows plugins to intercept calls that flow between
+[Metamod:Source](https://www.metamodsource.net/downloads.php?branch=dev) | `2.0.0-1494` | Sits between the Game and the Engine, and allows plugins to intercept calls that flow between
 [CounterStrikeSharp](https://github.com/roflmuffin/CounterStrikeSharp) | `1.0.381` | Attempts to implement a .NET Core scripting layer on top of a Metamod Source Plugin, allowing developers to create plugins that interact with the game server in a modern language (C#)
 [MultiAddonManager](https://github.com/Source2ZE/MultiAddonManager) | `1.7.5` | Allows you to use multiple workshop addons at once and have clients download them [How?](#i-want-to-permanently-enable-multi-addon-manager)
 [ServerListPlayersFix](https://github.com/Source2ZE/ServerListPlayersFix) | `2.2` | Fixes players not showing up in the server browser
@@ -105,22 +105,29 @@ Mod | Version | Why
 [CS2Fixes-RampbugFix](https://github.com/Interesting-exe/CS2Fixes-RampbugFix) | `5-1` | Minimizes rampbugs (needs to be enabled via `!settings` [How?](#i-run-a-surfkzbhop-server-and-want-movementunlocker-and-cs2fixes-rampbugfix-permanently-on))
 [CS2_ExecAfter](https://github.com/kus/CS2_ExecAfter) | `1.0.0` | Executes a command after server event (i.e. OnMapStart) or a delay.
 [CS2 Remove Map Weapons](https://github.com/kus/CS2-Remove-Map-Weapons) | `1.0.1` | Remove weapons from the map in CS2 as `mp_weapons_allow_map_placed 0` does not work.
-[GameModeManager](https://github.com/nickj609/GameModeManager) | `2.0.0` | Manages game modes, map groups, settings, warmup, rotation and player votes. Requires GG1MapChooser and PanoramaMenuManager.
+[GameModeManager](https://github.com/nickj609/GameModeManager) | `2.7.0` | Manages game modes, map groups, settings, warmup, rotation and player votes, and connects the server to the optional [web panel](https://github.com/nickj609/GameModeManager-WebPanel). Requires GG1MapChooser and PanoramaMenuManager.
+[PanoramaMenuManager](https://github.com/RRimmer/PanoramaMenuManagerCS2) | `1.3.01` | The in-game menus. [Setup](docs/PANORAMA_MENU_SETUP.md)
 [GG1MapChooser](https://github.com/ssypchenko/GG1MapChooser) | `1.8.1` | Map votes, RTV, nominate, extend and map changes. [Setup](docs/GG1_MAPCHOOSER_SETUP.md)
 [PMM_GG1MapChooser](https://github.com/RRimmer/PMM-GG1MapChooser) | `0.1.0` | Draws GG1MapChooser's votes and nominate on PanoramaMenu
-[Inventory Simulator](https://github.com/ianlucas/cs2-css-inventory-simulator) | `2.1.0` | Use any Weapon, Knife, Gloves, Agent, Music Kit, Pin or Graffiti. [How?](#skin-changer)
+[WeaponPaints](https://github.com/Nereziel/cs2-WeaponPaints) | `build-484` | Skins, knives, gloves, agents, music kits and pins, picked on the web panel. [How?](#skin-changer)
+[Inventory Simulator](https://github.com/ianlucas/cs2-css-inventory-simulator) | `3.8.4` | The same from a website. Off by default, because only one of the two may be loaded. [How?](#skin-changer)
+[VIPCore](https://github.com/partiusfabaa/cs2-VIPCore) | `2.0.5` | VIP tiers, managed on the web panel.
+[K4-System](https://github.com/karola3vax/K4-System) | `8.2.2` | Ranks, missions and player stats.
+[cs2-store](https://github.com/schwarper/cs2-store) | `33` | Credits for playing, and a store of cosmetics to spend them on.
+[CS2MenuManager](https://github.com/schwarper/CS2MenuManager) | `1.0.43` | Menus for cs2-store.
+[PlayerSettings](https://github.com/NickFox007/PlayerSettingsCS2) | `0.9.3` | Remembers each player's choices, like their menu style. Needs [AnyBaseLib](https://github.com/NickFox007/AnyBaseLibCS2) `1.0.0`.
 [CS2-PlayerModelChanger](https://github.com/samyycX/CS2-PlayerModelChanger) | `1.8.6` | A lightweighted counterstrikesharp plugin to change player model. [How?](#model-changer)
-[MatchZy](https://github.com/shobhit-pathak/MatchZy) | `0.9.2` | MatchZy is a plugin for CS2 for running and managing practice/pugs/scrims/matches with easy configuration!
+[MatchZy](https://github.com/shobhit-pathak/MatchZy) | `0.9.3` | MatchZy is a plugin for CS2 for running and managing practice/pugs/scrims/matches with easy configuration!
 [MapConfigurator](https://github.com/ManifestManah/MapConfigurator) | `1.0.2` | Allows you to quick and easily create unique configuration files for each map on your server.
 [K4-DamageInfo](https://github.com/KitsuneLab-Development/K4-DamageInfo) | `2.4.0` | Displays the amount of damage players have inflicted on the victim's HP and Armor, as well as the hit groups they have hit.
 [CS2-SimpleAdmin](https://github.com/daffyyyy/CS2-SimpleAdmin) | `1.9.1` | Admin system: bans, mutes, gags, warns, admin menu (`!admin`), admins in its own database. Includes the FunCommands module. [Setup](docs/SIMPLEADMIN_SETUP.md)
 [PMM_SimpleAdmin](https://github.com/RRimmer/PMM_SimpleAdmin) | `0.1.1` | Draws CS2-SimpleAdmin's menus on a PanoramaMenu panel
 [CS2Rcon](https://github.com/LordFetznschaedl/CS2Rcon) | `1.2.0` | This is a rudimentary implementation of a RCON plugin for CS2 using CounterStrikeSharp as RCON does not work whilst connected to the server
-[SharpTimer](https://github.com/Letaryat/poor-sharptimer) | `0.4.0` | SharpTimer is a simple Surf/KZ/Bhop/MG/Deathrun/etc CS2 Timer plugin
-[STFixes](https://github.com/rcnoob/STFixes) | `1.0.5` | A CounterStrikeSharp plugin with common fixes and features for SharpTimer servers
+[SharpTimer](https://github.com/SharpTimer/SharpTimer) | `0.4.3` | SharpTimer is a simple Surf/KZ/Bhop/MG/Deathrun/etc CS2 Timer plugin
+[cs2-tags](https://github.com/CounterStrike2-Plugins-Archive/cs2-tags) | `1.15` | Chat and clan tags, which SharpTimer needs.
 [GunGame](https://github.com/ssypchenko/cs2-gungame) | `1.2.4` | GunGame mode on Counter Strike Sharp
 [K4-Arenas](https://github.com/KitsuneLab-Development/K4-Arenas) | `2.0.8` | All in one arena plugin, that you can use to have a ladder type gameplay. Support all map, 2v2/3v3/etc [How?](#enable-k4-arenas)
-[CS2 Retakes](https://github.com/B3none/cs2-retakes) | `3.1.1` | CS2 implementation of retakes. Based on the version for CS:GO by Splewis.
+[CS2 Retakes](https://github.com/B3none/cs2-retakes) | `3.1.2` | CS2 implementation of retakes. Based on the version for CS:GO by Splewis.
 [CS2 Instadefuse](https://github.com/B3none/cs2-instadefuse) | `2.0.0` | Allows a CT to instantly defuse the bomb when nothing can prevent defusal. Written in C# for CounterStrikeSharp.
 [CS2 Retakes Allocator](https://github.com/yonilerner/cs2-retakes-allocator) | `2.4.2` | Advanced weapon allocation for B3none/cs2-retakes
 [CS2 Whitelist](https://github.com/PhantomYopta/CS2_WhiteList) | `1.0.0`| Restricts access to the server for SteamID members/employees listed in the whitelist. [How?](#enable-whitelist-so-only-a-list-of-people-can-play)
@@ -130,7 +137,7 @@ Mod | Version | Why
 [OpenPrefirePrac](https://github.com/lengran/OpenPrefirePrac) | `0.1.47` | Multiple prefire practices on competitive maps and support multiplayer practicing simultaneously.
 [deathrun-manager](https://github.com/leoskiline/cs2-deathrun-manager) | `0.5.1` | Deathrun Manager for CounterStrikeSharp Framework CS2.
 [AnnouncementBroadcaster](https://github.com/lengran/CS2AnnouncementBroadcaster) | `0.5` | Conditional messages, OnCommand, OnPlayerConnect, OnRoundStart, and TimerMsgs.
-[jRandomSkills](https://github.com/Juzlus/jRandomSkills) | `1.2.4.b6` | CS2, but every round is a SURPRISE. Inspiration from [NadeKings video](https://www.youtube.com/watch?v=OQQBUFB56Iw).
+[CS2-GameModifiers](https://github.com/vinicius-trev/CS2-GameModifiers-Plugin) | `1.0.4` | Random modifiers for each round.
 [CS2FunMatchPlugin](https://github.com/TitaniumLithium/CS2FunMatchPlugin) | `1.1.1` | Random fun mode every round
 [RollTheDice](https://github.com/Kandru/cs2-roll-the-dice) | `26.10.12` | Roll the dice to get either a positive or negative effect for the current round.
 [CS2-MutualScoringPlayers](https://github.com/qstage/CS2-MutualScoringPlayers) | `1.0.3` | Keeps score of kills between players.
@@ -139,7 +146,7 @@ Mod | Version | Why
 [cs2-OneInTheChamber](https://github.com/ShookEagle/cs2-OneInTheChamber) | `1.0.0` | One in the Chamber game mode.
 [cs2-quake-sounds](https://github.com/Kandru/cs2-quake-sounds) | `26.08.1` | Quake Sounds on multi kills.
 [CS2-WeaponSpeed](https://github.com/akanora/CS2-WeaponSpeed) | `1.3` | Gives players a speed boost when they fire specified weapons.
-[SpectatorList-CS2](https://github.com/wiruwiru/SpectatorList-CS2) | `16` | Shows real-time spectators in on-screen display.
+[CS2-FixRandomSpawn](https://github.com/qstage/CS2-FixRandomSpawn) | `1.2.0` | Makes `mp_randomspawn` work in every game mode.
 [SLAYER_Football](https://github.com/zakriamansoor47/SLAYER_Football) | `1.1` | Football in CS2.
 [SLAYER_Revive](https://github.com/zakriamansoor47/SLAYER_Revive) | `1.3.2` | Revive Your Teammates.
 [cs2-TeleportKill](https://github.com/rodopoulos1/cs2-TeleportKill) | `1.0.1` |  Instantly teleport to the location of the enemy you kill.
@@ -833,6 +840,8 @@ Go to [https://inventory.cstrike.app](https://inventory.cstrike.app/) and click 
 Click `Craft Item` and create the items you want. You need to right click them and "Equip" them like you do in-game.
 
 On the server type `!ws` and it should update your skins to what you have set.
+
+This is [Inventory Simulator](https://github.com/ianlucas/cs2-css-inventory-simulator), which is in `plugins/disabled/`. [WeaponPaints](https://github.com/Nereziel/cs2-WeaponPaints) is on in its place: players pick their skins on the web panel's **Skins** page, and it needs a MySQL database, set in `configs/plugins/WeaponPaints/` through [custom files](#custom-files). Only load one of the two.
 
 > [!CAUTION]  
 > Your server can be banned by Valve for using this plugin (see their [server guidelines](https://blog.counter-strike.net/index.php/server_guidelines)). Use at your own risk.

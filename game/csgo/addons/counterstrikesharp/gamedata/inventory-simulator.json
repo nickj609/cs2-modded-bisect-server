@@ -124,8 +124,8 @@
   },
   "CCSPlayerController_InventoryServices::m_pInventory": {
     "offsets": {
-      "linux": 112,
-      "windows": 112
+      "linux": 4,
+      "windows": 4
     }
   },
   "CServerSideClientBase::m_UserID": {
@@ -152,7 +152,7 @@
     "signatures": {
       "library": "server",
       "windows": "4C 8B C9 48 85 D2 74 ? 48 8B 42 ? 48 85 C0 74 ? 8B 50 ? B9 ? ? ? ? 8B 40 ? 44 8B C2 83 E0 ? 41 C1 E8 ? 44 2B C0 8B C2 23 C1 41 C1 E0 ? 83 FA ? 0F 45 C8 44 0B C1 45 89 81 ? ? ? ? C3 C7 81 ? ? ? ? ? ? ? ? C3 CC CC CC 40 55 41 56",
-      "linux": "48 85 F6 74 ? 48 8B 56 ? 48 85 D2 74 ? 8B 42 ? 8B 4A ? C1 E8 ? 83 E1 ? 29 C8 83 7A ? ? 74 ? 0F B7 52 ? 66 81 E2 ? ? C1 E0 ? 0F B7 D2 09 D0 89 87 ? ? ? ? C3 66 0F 1F 44 00 ? C7 87 ? ? ? ? ? ? ? ? C3 0F 1F 44 00 ? BA ? ? ? ? EB ? CC CC CC CC CC CC CC CC CC 55 48 8D 05"
+      "linux": "48 85 F6 74 ? 48 8B 56 ? 48 85 D2 74 ? 8B 42 ? 8B 4A ? C1 E8 ? 83 E1 ? 29 C8 83 7A ? ? 74 ? 0F B7 52 ? 66 81 E2 ? ? C1 E0 ? 0F B7 D2 09 D0 89 87 ? ? ? ? C3 66 0F 1F 44 00 ? C7 87 ? ? ? ? ? ? ? ? C3 0F 1F 44 00 ? BA ? ? ? ? EB ? CC CC CC CC CC CC CC CC CC CC"
     }
   },
   "CCSChickenManager::ServerGamePostSimulate": {
@@ -160,6 +160,78 @@
       "library": "server",
       "windows": "40 53 48 83 EC ? 48 83 3D ? ? ? ? ? 48 8B D9 0F 84",
       "linux": "55 48 89 E5 41 55 41 54 53 48 83 EC ? 4C 8D 25 ? ? ? ? 49 83 3C 24 ? 74 ? 4C 8D 6F"
+    }
+  },
+  "CEconItemDefinition::m_nDefIndex": {
+    "offsets": {
+      "windows": 16,
+      "linux": 16
+    }
+  },
+  "CEconItemDefinition::m_pszDefinitionName": {
+    "offsets": {
+      "windows": 608,
+      "linux": 608
+    }
+  },
+  "CEconItemDefinition::m_iDefaultLoadoutSlot": {
+    "offsets": {
+      "windows": 824,
+      "linux": 824
+    }
+  },
+  "CChicken::m_bCanRoam": {
+    "offsets": {
+      "windows": -1,
+      "linux": -1
+    }
+  },
+  "CGameTrace::m_vEndPos": {
+    "offsets": {
+      "windows": 132,
+      "linux": 132
+    }
+  },
+  "CGameTrace::m_vHitNormal": {
+    "offsets": {
+      "windows": 144,
+      "linux": 144
+    }
+  },
+  "sizeof(CGameTrace)": {
+    "offsets": {
+      "windows": 192,
+      "linux": 192
+    }
+  },
+  "IGameSystem_InitAllSystems_pFirst::DisplacementOffset": {
+    "offsets": {
+      "windows": 3,
+      "linux": 3
+    }
+  },
+  "IGameSystem_InitAllSystems_pFirst::InstructionSize": {
+    "offsets": {
+      "windows": 7,
+      "linux": 7
+    }
+  },
+  "CBaseGameSystemFactory::m_pNext": {
+    "offsets": {
+      "windows": 8,
+      "linux": 8
+    }
+  },
+  "CBaseGameSystemFactory::m_pName": {
+    "offsets": {
+      "windows": 16,
+      "linux": 16
+    }
+  },
+  "IGameSystemFactory::GetStaticGameSystem": {
+    "offsets": {
+      "windows": 9,
+      "linux": 9
     }
   }
 }
