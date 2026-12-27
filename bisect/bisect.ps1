@@ -296,6 +296,10 @@ function Sync-CustomFiles {
             Write-Status "Warning: Failed to back up remote custom_files (continuing)"
         }
 
+        # Remakes the overrides that are copies of game\ with the server's own chat tag, so they match this version
+        $serverTag = Join-Path (Split-Path -Parent $PSScriptRoot) "custom_files\tools\server-tag.ps1"
+        if (Test-Path $serverTag) { & $serverTag }
+
         # Straight into game: not every host's SFTP runs the remote command below. Always overwrites, because the main sync
         # goes by date and leaves the repo's older copy of these files alone.
         $repoOverrides = Join-Path (Split-Path -Parent $PSScriptRoot) "custom_files\game"
