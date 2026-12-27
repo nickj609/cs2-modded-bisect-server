@@ -1666,6 +1666,22 @@
         "addons/counterstrikesharp/plugins/PMM_SimpleAdmin/Tomlyn.dll": "7cb44fc1961ebd16"
       }
     },
+    "PMM_VIPCore": {
+      "version": "PMM_VIPCore-0.1.6",
+      "asset": "PMM_VIPCore-0.1.6.zip",
+      "url": "local build",
+      "installed": "2026-12-27T13:16:42.1435104Z",
+      "baseline": false,
+      "files": {
+        "addons/counterstrikesharp/plugins/PMM_VIPCore/harmony/0Harmony.dll": "fd77b88724f41044",
+        "addons/counterstrikesharp/plugins/PMM_VIPCore/lang/en.json": "1e9bcce819ba88b2",
+        "addons/counterstrikesharp/plugins/PMM_VIPCore/lang/ru.json": "e4e5b34d4e20b620",
+        "addons/counterstrikesharp/plugins/PMM_VIPCore/PMM_VIPCore.deps.json": "785d08e8a5f7f8fc",
+        "addons/counterstrikesharp/plugins/PMM_VIPCore/PMM_VIPCore.dll": "1ee102c098b30871",
+        "addons/counterstrikesharp/plugins/PMM_VIPCore/PMM_VIPCore.pdb": "a2ec8b1681e8aa38",
+        "addons/counterstrikesharp/shared/PmmNotificationApi/PmmNotificationApi.dll": "94538703ea541e4d"
+      }
+    },
     "RollTheDice": {
       "version": "26.10.12",
       "asset": "cs2-roll-the-dice-release-26.10.12.zip",

@@ -296,6 +296,26 @@ components:
     configs: [addons/counterstrikesharp/configs/plugins/VIPCore/]
     notes: VIPs for the web panel. The perk modules (VIP_Modules.zip) are not installed. Its database login goes in custom_files.
 
+  - name: PMM_VIPCore
+    kind: plugin
+    source: { github: RRimmer/PMM_VIPCore_partiusfabaa }
+    asset: PMM_VIPCore-*.zip
+    version: PMM_VIPCore-0.1.6
+    pin: true                # Harmony-patches VIPCore 2.x, built for PMM 1.2.05+
+    module: PMM_VIPCore
+    always_loaded: true
+    requires: [VIPCore, PanoramaMenuManager]
+    paths:
+      - addons/counterstrikesharp/plugins/PMM_VIPCore/
+      - addons/counterstrikesharp/shared/PmmNotificationApi/
+    configs:
+      - addons/counterstrikesharp/configs/plugins/PMM_VIPCore/
+    notes: >-
+      Draws VIPCore's !vip menu on PanoramaMenu (Harmony; full restart after updates, and check css_pmm_vip after a VIPCore
+      update). Takes over because vip_core.json has MenuType "center". Paint.Enabled is false, so it uses the same menus as
+      the other plugins: its own VIP panel needs pmm_vip.* in a client addon first, and shows nothing without them. The
+      perk modules in the zip (Server-plugins-Modules) are not installed.
+
   - name: K4-System
     kind: plugin
     source: { github: karola3vax/K4-System }

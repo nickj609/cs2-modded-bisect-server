@@ -112,6 +112,7 @@ Mod | Version | Why
 [WeaponPaints](https://github.com/Nereziel/cs2-WeaponPaints) | `build-484` | Skins, knives, gloves, agents, music kits and pins, picked on the web panel. [How?](#skin-changer)
 [Inventory Simulator](https://github.com/ianlucas/cs2-css-inventory-simulator) | `3.8.4` | The same from a website. Off by default, because only one of the two may be loaded. [How?](#skin-changer)
 [VIPCore](https://github.com/partiusfabaa/cs2-VIPCore) | `2.0.5` | VIP tiers, managed on the web panel.
+[PMM_VIPCore](https://github.com/RRimmer/PMM_VIPCore_partiusfabaa) | `0.1.6` | Draws VIPCore's `!vip` menu on PanoramaMenu
 [K4-System](https://github.com/karola3vax/K4-System) | `8.2.2` | Ranks, missions and player stats.
 [cs2-store](https://github.com/schwarper/cs2-store) | `33` | Credits for playing, and a store of cosmetics to spend them on.
 [CS2MenuManager](https://github.com/schwarper/CS2MenuManager) | `1.0.43` | Menus for cs2-store.
